@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>God Simulator - Divine Realm</title>
+    <meta name="description"
+        content="Become a god and guide your species to prosperity. Watch them build civilizations, worship at shrines, and earn faith points to unlock divine powers.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- Main Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- God Cursor Glow Effect -->
+        <div id="god-cursor"></div>
+
+        <!-- Top HUD -->
+        <div id="top-hud">
+            <div class="hud-panel faith-panel">
+                <div class="faith-icon">✦</div>
+                <div class="faith-info">
+                    <span class="label">Faith Points</span>
+                    <span id="faith-count" class="value">0</span>
+                </div>
+            </div>
+
+            <div class="hud-panel population-panel">
+                <div class="pop-icon">👥</div>
+                <div class="pop-info">
+                    <span class="label">Population</span>
+                    <span id="population-count" class="value">0</span>
+                </div>
+            </div>
+
+            <div class="hud-panel time-panel">
+                <div class="time-icon" id="time-icon">☀️</div>
+                <div class="time-info">
+                    <span class="label">Day</span>
+                    <span id="day-count" class="value">1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divine Powers Panel -->
+        <div id="powers-panel">
+            <h3 class="panel-title">Divine Powers</h3>
+            <div class="powers-list">
+                <button class="power-btn" id="power-bless" data-power="bless" data-cost="10" title="Bless a follower">
+                    <span class="power-icon">🙏</span>
+                    <span class="power-name">Bless</span>
+                    <span class="power-cost">10 ✦</span>
+                </button>
+                <button class="power-btn" id="power-heal" data-power="heal" data-cost="25" title="Heal illness">
+                    <span class="power-icon">💚</span>
+                    <span class="power-name">Heal</span>
+                    <span class="power-cost">25 ✦</span>
+                </button>
+                <button class="power-btn" id="power-miracle" data-power="miracle" data-cost="50"
+                    title="Spawn resources">
+                    <span class="power-icon">✨</span>
+                    <span class="power-name">Miracle</span>
+                    <span class="power-cost">50 ✦</span>
+                </button>
+                <button class="power-btn locked" id="power-smite" data-power="smite" data-cost="75"
+                    title="Smite a monster">
+                    <span class="power-icon">⚡</span>
+                    <span class="power-name">Smite</span>
+                    <span class="power-cost">75 ✦</span>
+                    <span class="unlock-req">Unlock: 200 ✦</span>
+                </button>
+                <button class="power-btn locked" id="power-shield" data-power="shield" data-cost="100"
+                    title="Protect an area">
+                    <span class="power-icon">🛡️</span>
+                    <span class="power-name">Shield</span>
+                    <span class="power-cost">100 ✦</span>
+                    <span class="unlock-req">Unlock: 500 ✦</span>
+                </button>
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
+                <span style="color: #e74c3c; font-size: 10px; text-transform: uppercase;">Punishment</span>
+                <button class="power-btn punishment" id="power-smiteNpc" data-power="smiteNpc" data-cost="15"
+                    title="Strike down a follower">
+                    <span class="power-icon">💀</span>
+                    <span class="power-name">Wrath</span>
+                    <span class="power-cost">15 ✦</span>
+                </button>
+                <button class="power-btn punishment" id="power-plague" data-power="plague" data-cost="30"
+                    title="Spread illness in an area">
+                    <span class="power-icon">☠️</span>
+                    <span class="power-name">Plague</span>
+                    <span class="power-cost">30 ✦</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Selected Entity Info -->
+        <div id="entity-info" class="hidden">
+            <button class="close-btn" id="close-entity-info">×</button>
+            <div class="entity-portrait" id="entity-portrait"></div>
+            <h4 id="entity-name">Villager</h4>
+            <div class="entity-stats">
+                <div class="stat">
+                    <span class="stat-label">Health</span>
+                    <div class="stat-bar">
+                        <div class="stat-fill health-fill" id="entity-health"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Hunger</span>
+                    <div class="stat-bar">
+                        <div class="stat-fill hunger-fill" id="entity-hunger"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Faith</span>
+                    <div class="stat-bar">
+                        <div class="stat-fill faith-fill" id="entity-faith"></div>
+                    </div>
+                </div>
+            </div>
+            <p class="entity-status" id="entity-status">Idle</p>
+        </div>
+
+        <!-- Notifications -->
+        <div id="notifications"></div>
+
+        <!-- Game Speed Controls -->
+        <div id="speed-controls">
+            <button class="speed-btn" data-speed="0" title="Pause">⏸</button>
+            <button class="speed-btn active" data-speed="1" title="Normal">▶</button>
+            <button class="speed-btn" data-speed="2" title="Fast">▶▶</button>
+            <button class="speed-btn" data-speed="3" title="Fastest">▶▶▶</button>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen">
+            <div class="loading-content">
+                <div class="loading-symbol">✦</div>
+                <h1>God Simulator</h1>
+                <p class="loading-text">Awakening divine powers...</p>
+                <div class="loading-bar">
+                    <div class="loading-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="hidden">
+            <div class="start-content">
+                <div class="divine-symbol">✦</div>
+                <h1>God Simulator</h1>
+                <p class="tagline">Guide your followers. Earn their faith. Become divine.</p>
+                <button id="start-btn" class="glow-btn">Begin Your Reign</button>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="hidden">
+            <div class="game-over-content">
+                <div class="game-over-symbol">💀</div>
+                <h1>Your Followers Have Perished</h1>
+                <div class="game-over-stats">
+                    <p>Days Survived: <span id="final-days">0</span></p>
+                    <p>Total Faith Earned: <span id="final-faith">0</span></p>
+                    <p>Peak Population: <span id="peak-population">0</span></p>
+                </div>
+                <button id="restart-btn" class="glow-btn">Rise Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/buildings.js"></script>
+    <script src="js/species.js"></script>
+    <script src="js/monsters.js"></script>
+    <script src="js/faith.js"></script>
+    <script src="js/powers.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
